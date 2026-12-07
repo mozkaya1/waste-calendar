@@ -12,7 +12,7 @@ It is time to quit boring Meerlanden Website.
 - **Home Assistant Integration (`/waste/status`)**: Provides `paperTomorrow`, `greenTomorrow`, `greyTomorrow`, `tomorrowTypes`, and `nextDates` calculated in `Europe/Amsterdam` local time.
 - **15-Minute In-Memory Cache**: Reduces repeated upstream calls to the Meerlanden API.
 - **Multi-Arch Docker & CI/CD**: Includes a multi-stage `Dockerfile`, `docker-compose.yml`, and GitHub Actions workflow using Docker Build Cloud.
-- Kubernetes Deployment / ArgoCD sync
+- **Kubernetes Deployment / ArgoCD sync**
 
 ## Project Structure
 
@@ -125,3 +125,7 @@ docker compose up -d --build
 curl -s http://localhost:8080/health
 ```
 
+## Screenshots 
+![waste1](./static/pic-selected-261207-2214-05.png)
+![waste2](./static/pic-selected-261207-2214-20.png)
+![waste3](./static/pic-selected-261207-2214-31.png)

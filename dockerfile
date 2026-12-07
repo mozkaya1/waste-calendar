@@ -11,7 +11,7 @@ COPY main.go handlers.go waste.go ./
 COPY templates/ ./templates/
 
 # Initialize go.mod automatically if you haven't run `go mod init` yet
-RUN if [ ! -f go.mod ]; then go mod init github.com/mozkaya1/waste-calendar.git; fi
+RUN if ![ -f go.mod ]; then go mod init github.com/mozkaya1/waste-calendar.git; fi
 
 # Build a static Linux binary
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=${TARGETARCH:-amd64} go build -trimpath -ldflags="-s -w" -o /out/musti-waste .
