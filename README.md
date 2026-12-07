@@ -1,6 +1,6 @@
 # Musti's Waste Calendar Microservice Portal for Nederland/NL
 
-[waste-calendar](./static/pic-selected-261207-2213-20.png)
+![waste-calendar](./static/pic-selected-261207-2213-20.png)
 
 A neat Go microservice with an **HTMX + Bootstrap 5** web portal and JSON API for Meerlanden waste collection schedules, designed for dynamic address lookups and **Home Assistant** Telegram notifications.
 It is time to quit boring Meerlanden Website.
