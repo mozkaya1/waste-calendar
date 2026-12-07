@@ -1,0 +1,16 @@
+alias: Notify Day Before Paper Waste Collection
+description: Sends a Telegram reminder the evening before PAPER pickup
+triggers:
+  - trigger: time
+    at: "19:00:00"
+conditions:
+  - condition: state
+    entity_id: sensor.paper_waste_tomorrow
+    state: "on"
+actions:
+  - action: notify.telegram
+    data:
+      title: "Paper Waste Tomorrow"
+      message: >
+        Reminder: PAPER waste pickup is tomorrow ({{ state_attr('sensor.paper_waste_tomorrow', 'nextPaperDate') }}).
+mode: single

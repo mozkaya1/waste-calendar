@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Musti - Waste Calendar · Microservice NL</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+  <style>
+    :root {
+      --bg-canvas: #0b1120;
+      --bg-card: rgba(15, 23, 42, 0.78);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+    }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 10%, rgba(34, 197, 94, 0.12), transparent 36%),
+        radial-gradient(circle at 50% 90%, rgba(99, 102, 241, 0.12), transparent 45%),
+        var(--bg-canvas);
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 1rem;
+      box-shadow: 0 18px 40px -15px rgba(0, 0, 0, 0.55);
+    }
+    .waste-card {
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      border-top: 3px solid var(--accent, #38bdf8);
+    }
+    .waste-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent, #38bdf8);
+      box-shadow: 0 20px 35px -15px rgba(0, 0, 0, 0.75);
+    }
+    .icon-pill {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--accent, #38bdf8);
+    }
+    .badge-paper    { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-green    { background: rgba(34, 197, 94, 0.18);  color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .badge-grey     { background: rgba(148, 163, 184, 0.18);color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
+    .badge-branches { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .date-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.45rem 0.65rem;
+      border-radius: 0.55rem;
+      background: rgba(2, 6, 23, 0.45);
+      border: 1px solid rgba(148, 163, 184, 0.08);
+      font-size: 0.875rem;
+    }
+    .date-row.is-tomorrow {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+    .htmx-indicator { display: none; }
+    .htmx-request .htmx-indicator,
+    .htmx-request.htmx-indicator { display: inline-flex; }
+    pre.code-box {
+      background: #020617;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 0.75rem;
+      padding: 1rem;
+      color: #93c5fd;
+      font-size: 0.82rem;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar border-bottom border-secondary-subtle py-3 mb-4" style="background: rgba(2,6,23,0.65); backdrop-filter: blur(10px);">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2 fw-semibold" href="/">
+        <span class="badge rounded-pill text-bg-info"><i class="bi bi-recycle"></i></span>
+        <span>Musti - Waste Microservice <span class="text-secondary fw-normal">Portal - NL</span></span>
+      </a>
+      <div class="d-flex align-items-center gap-2">
+        <a href="/health" target="_blank" class="btn btn-sm btn-outline-secondary">
+          <i class="bi bi-activity text-success me-1"></i>API Health
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container pb-5">
+    <div class="glass-card p-4 mb-4">
+      <div class="row align-items-end g-3">
+        <div class="col-lg-5">
+          <span class="badge text-bg-dark border border-secondary-subtle mb-2">Waste API</span>
+          <h1 class="h4 fw-bold mb-1">Waste Collection Lookup</h1>
+          <p class="text-secondary small mb-0">Enter any supported Dutch/NL postcode and house number to inspect pickup schedules </p>
+        </div>
+        <div class="col-lg-7">
+          <form hx-get="/partials/schedule"
+                hx-target="#schedule-container"
+                hx-swap="innerHTML"
+                hx-indicator="#loading-spinner"
+                class="row g-2 align-items-end">
+            <div class="col-sm-5">
+              <label for="zipInput" class="form-label small text-secondary mb-1">Postcode</label>
+              <div class="input-group">
+                <span class="input-group-text bg-dark border-secondary-subtle"><i class="bi bi-geo-alt"></i></span>
+                <input type="text" id="zipInput" name="zip" value="{{.Zip}}" placeholder="1431EX"
+                       class="form-control bg-dark border-secondary-subtle text-uppercase" required>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <label for="numInput" class="form-label small text-secondary mb-1">House Number</label>
+              <div class="input-group">
+                <span class="input-group-text bg-dark border-secondary-subtle"><i class="bi bi-house"></i></span>
+                <input type="text" id="numInput" name="number" value="{{.HouseNumber}}" placeholder="72"
+                       class="form-control bg-dark border-secondary-subtle" required>
+              </div>
+            </div>
+            <div class="col-sm-3 d-grid">
+              <button type="submit" class="btn btn-info fw-semibold">
+                <span id="loading-spinner" class="htmx-indicator spinner-border spinner-border-sm me-1" role="status"></span>
+                <i class="bi bi-search me-1"></i>Lookup
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div id="schedule-container">
+      {{template "schedulePartial" .}}
+    </div>
+  </main>
+
+  <script>
+    function copyText(elementId, btn) {
+      const text = document.getElementById(elementId).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const orig = btn.innerHTML;
+        btn.innerHTML = '<i class="bi bi-check2 me-1"></i>Copied';
+        setTimeout(() => btn.innerHTML = orig, 1800);
+      });
+    }
+  </script>
+</body>
+</html>
+
+{{define "schedulePartial"}}
+  {{if .Error}}
+    <div class="alert alert-danger glass-card border-danger d-flex align-items-center gap-3" role="alert">
+      <i class="bi bi-exclamation-triangle-fill fs-4 text-danger"></i>
+      <div>
+        <div class="fw-semibold">Address Lookup Error</div>
+        <div class="small">{{.Error}}</div>
+      </div>
+    </div>
+  {{else if .Location}}
+    {{if .Status.PaperTomorrow}}
+      <div class="alert alert-info glass-card border-info d-flex align-items-center justify-content-between mb-4">
+        <div class="d-flex align-items-center gap-3">
+          <i class="bi bi-bell-fill fs-3 text-info"></i>
+          <div>
+            <div class="fw-bold">Paper Waste Collection Tomorrow ({{.Status.TomorrowDate}})</div>
+            <div class="small text-secondary">Home Assistant <code>paperTomorrow</code> flag is currently <strong>true</strong>.</div>
+          </div>
+        </div>
+        <span class="badge rounded-pill text-bg-info px-3 py-2">TELEGRAM TRIGGER ACTIVE</span>
+      </div>
+    {{end}}
+
+    <div class="glass-card p-4 mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <div class="text-secondary small text-uppercase fw-semibold mb-1">Resolved Location</div>
+          <h2 class="h4 fw-bold mb-1">
+            {{.Location.Street}} {{.Location.HouseNumber}}, {{.Location.AddressZip}} {{.Location.City}}
+          </h2>
+          <div class="d-flex flex-wrap gap-2 mt-2">
+            <span class="badge bg-dark border border-secondary-subtle text-light">
+              <i class="bi bi-building me-1 text-info"></i>Community: {{.Location.Community}}
+            </span>
+            <span class="badge bg-dark border border-secondary-subtle text-light">
+              <i class="bi bi-fingerprint me-1 text-info"></i>Location ID: {{.Location.LocationId}}
+            </span>
+            <span class="badge bg-dark border border-secondary-subtle text-light">
+              <i class="bi bi-clock me-1 text-info"></i>Checked: {{.Status.CheckedDate}} ({{.LastUpdated}})
+            </span>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="/waste/status?zip={{.Zip}}&number={{.HouseNumber}}" target="_blank" class="btn btn-sm btn-outline-info">
+            <i class="bi bi-filetype-json me-1"></i>Status JSON
+          </a>
+          <a href="/calendar?zip={{.Zip}}&number={{.HouseNumber}}" target="_blank" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-calendar3 me-1"></i>Full Calendar JSON
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+      {{range .Categories}}
+        <div class="col-md-6 col-xl-3">
+          <div class="glass-card waste-card h-100 p-4 d-flex flex-column" style="--accent: {{.AccentHex}};">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div class="icon-pill">
+                <i class="bi {{.Icon}}"></i>
+              </div>
+              <span class="badge rounded-pill {{.BadgeClass}}">{{.Key}}</span>
+            </div>
+
+            <h3 class="h5 fw-bold mb-0">{{.Label}}</h3>
+            <div class="small text-secondary mb-3">{{.DutchLabel}}</div>
+
+            {{if .NextFormatted}}
+              <div class="p-3 rounded-3 mb-3" style="background: rgba(2,6,23,0.55); border: 1px solid rgba(148,163,184,0.12);">
+                <div class="small text-secondary">Next Pickup</div>
+                <div class="fs-5 fw-bold text-white">{{.NextFormatted}}</div>
+                <div class="mt-1">
+                  {{if .IsToday}}
+                    <span class="badge text-bg-warning">Today</span>
+                  {{else if .IsTomorrow}}
+                    <span class="badge text-bg-info">Tomorrow (Notify Day!)</span>
+                  {{else}}
+                    <span class="badge bg-dark border border-secondary-subtle text-secondary">In {{.DaysUntil}} days</span>
+                  {{end}}
+                </div>
+              </div>
+
+              <div class="small text-secondary fw-semibold mb-2">Upcoming Dates</div>
+              <div class="d-flex flex-column gap-2 mt-auto">
+                {{range .UpcomingDates}}
+                  <div class="date-row {{if .IsTom}}is-tomorrow{{end}}">
+                    <span>{{.Formatted}}</span>
+                    <span class="text-secondary small">{{.Weekday}}</span>
+                  </div>
+                {{end}}
+              </div>
+            {{else}}
+              <div class="text-secondary small my-auto">No upcoming dates scheduled.</div>
+            {{end}}
+          </div>
+        </div>
+      {{end}}
+    </div>
+
+    <div class="glass-card p-4">
+      <pre id="ha-yaml-snippet" class="code-box mb-0">Musti Waste Microservice Portal NL /</pre>
+    </div>
+  {{end}}
+{{end}}

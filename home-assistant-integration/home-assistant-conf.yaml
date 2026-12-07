@@ -1,0 +1,22 @@
+rest:
+  - resource: "http://localhost:8080/waste/status?zip=1431EX&number=72"
+    scan_interval: 3600
+    sensor:
+      - name: "Paper Waste Tomorrow"
+        unique_id: paper_waste_tomorrow
+        value_template: "{{ value_json.paperTomorrow | bool }}"
+        json_attributes:
+          - nextPaperDate
+          - nextDates
+          - tomorrowTypes
+          - street
+          - city
+      - name: "Grey Waste Tomorrow"
+        unique_id: grey_waste_tomorrow
+        value_template: "{{ value_json.paperTomorrow | bool }}"
+        json_attributes:
+          - nextPaperDate
+          - nextDates
+          - tomorrowTypes
+          - street
+          - city
