@@ -20,3 +20,12 @@ rest:
           - tomorrowTypes
           - street
           - city
+      - name: "Green Waste Tomorrow"
+        unique_id: green_waste_tomorrow
+        value_template: "{{ value_json.paperTomorrow | bool }}"
+        json_attributes:
+          - nextPaperDate
+          - nextDates
+          - tomorrowTypes
+          - street
+          - city
