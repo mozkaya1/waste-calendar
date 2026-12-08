@@ -6,7 +6,7 @@ triggers:
 conditions:
   - condition: state
     entity_id: sensor.paper_waste_tomorrow
-    state: "on"
+    state: "True"
 actions:
   - action: notify.telegram
     data:
