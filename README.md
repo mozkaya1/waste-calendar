@@ -5,6 +5,8 @@
 A neat Go microservice with an **HTMX + Bootstrap 5** web portal and JSON API for Meerlanden waste collection schedules, designed for dynamic address lookups and **Home Assistant** Telegram notifications.
 It is time to quit boring Meerlanden Website.
 
+## Author / Source Code: [github@mozkaya1/waste-calendar](https://github.com/mozkaya1/waste-calendar)
+
 ## Features
 
 - **Dynamic Address Lookup (`?zip=...&number=...`)**: Query any supported postcode and house number across both the web UI and JSON endpoints.
