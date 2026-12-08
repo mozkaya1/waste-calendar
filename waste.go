@@ -41,21 +41,22 @@ type Box struct {
 }
 
 type WasteStatusResponse struct {
-	Status        bool              `json:"status"`
-	LocationId    string            `json:"locationId"`
-	AddressZip    string            `json:"addressZip"`
-	HouseNumber   string            `json:"houseNumber"`
-	Street        string            `json:"street"`
-	City          string            `json:"city"`
-	Community     string            `json:"community"`
-	CheckedDate   string            `json:"checkedDate"`
-	TomorrowDate  string            `json:"tomorrowDate"`
-	PaperTomorrow bool              `json:"paperTomorrow"`
-	GreenTomorrow bool              `json:"greenTomorrow"`
-	GreyTomorrow  bool              `json:"greyTomorrow"`
-	NextPaperDate string            `json:"nextPaperDate,omitempty"`
-	NextDates     map[string]string `json:"nextDates"`
-	TomorrowTypes []string          `json:"tomorrowTypes"`
+	Status           bool              `json:"status"`
+	LocationId       string            `json:"locationId"`
+	AddressZip       string            `json:"addressZip"`
+	HouseNumber      string            `json:"houseNumber"`
+	Street           string            `json:"street"`
+	City             string            `json:"city"`
+	Community        string            `json:"community"`
+	CheckedDate      string            `json:"checkedDate"`
+	TomorrowDate     string            `json:"tomorrowDate"`
+	PaperTomorrow    bool              `json:"paperTomorrow"`
+	GreenTomorrow    bool              `json:"greenTomorrow"`
+	GreyTomorrow     bool              `json:"greyTomorrow"`
+	BranchesTomorrow bool              `json:"branchesTomorrow"`
+	NextPaperDate    string            `json:"nextPaperDate,omitempty"`
+	NextDates        map[string]string `json:"nextDates"`
+	TomorrowTypes    []string          `json:"tomorrowTypes"`
 }
 
 type WasteCategoryView struct {
@@ -280,6 +281,8 @@ func buildWasteStatus(cal *CalendarResponse, now time.Time) (*WasteStatusRespons
 					status.GreenTomorrow = true
 				case "GREY":
 					status.GreyTomorrow = true
+				case "BRANCHES":
+					status.BranchesTomorrow = true
 				}
 			}
 

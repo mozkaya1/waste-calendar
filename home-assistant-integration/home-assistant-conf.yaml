@@ -11,19 +11,15 @@ rest:
           - tomorrowTypes
           - street
           - city
-      - name: "Grey Waste Tomorrow"
-        unique_id: grey_waste_tomorrow
-        value_template: "{{ value_json.greyTomorrow | bool }}"
-        json_attributes:
-          - nextDates
-          - tomorrowTypes
-          - street
-          - city
+
       - name: "Green Waste Tomorrow"
         unique_id: green_waste_tomorrow
         value_template: "{{ value_json.greenTomorrow | bool }}"
-        json_attributes:
-          - nextDates
-          - tomorrowTypes
-          - street
-          - city
+
+      - name: "Grey Waste Tomorrow"
+        unique_id: grey_waste_tomorrow
+        value_template: "{{ value_json.greyTomorrow | bool }}"
+
+      - name: "Branches Waste Tomorrow"
+        unique_id: branches_waste_tomorrow
+        value_template: "{{ value_json.branchesTomorrow | bool }}"
