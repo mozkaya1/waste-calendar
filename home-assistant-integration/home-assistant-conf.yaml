@@ -15,7 +15,7 @@ rest:
         unique_id: grey_waste_tomorrow
         value_template: "{{ value_json.greyTomorrow | bool }}"
         json_attributes:
-          - nextPaperDate
+          - nextGreyDate
           - nextDates
           - tomorrowTypes
           - street
@@ -24,7 +24,7 @@ rest:
         unique_id: green_waste_tomorrow
         value_template: "{{ value_json.greenTomorrow | bool }}"
         json_attributes:
-          - nextPaperDate
+          - nextGreenDate
           - nextDates
           - tomorrowTypes
           - street
