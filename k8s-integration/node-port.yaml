@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    argocd.argoproj.io/tracking-id: weather-api-argo:/Service:musti-apps/waste-calendar-nodeport
+    field.cattle.io/publicEndpoints: '[{"port":30005,"protocol":"TCP","serviceName":"musti-apps:waste-calendar-nodeport","allNodes":true}]'
+    field.cattle.io/targetWorkloadIds: '["musti-apps/weather-api"]'
+    management.cattle.io/ui-managed: "true"
+  name: waste-calendar-nodeport
+  namespace: musti-apps
+spec:
+  externalTrafficPolicy: Cluster
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+  - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+  - name: musti-waste-calendar
+    nodePort: 30005
+    port: 8080
+    protocol: TCP
+    targetPort: 8080
+  selector:
+    workload.user.cattle.io/workloadselector: apps.deployment-musti-apps-waste-calendar
+  sessionAffinity: None
+  type: NodePort
+status:
+  loadBalancer: {}
+

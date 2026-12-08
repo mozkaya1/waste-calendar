@@ -12,12 +12,14 @@ It is time to quit boring Meerlanden Website.
 - **Home Assistant Integration (`/waste/status`)**: Provides `paperTomorrow`, `greenTomorrow`, `greyTomorrow`, `tomorrowTypes`, and `nextDates` calculated in `Europe/Amsterdam` local time.
 - **15-Minute In-Memory Cache**: Reduces repeated upstream calls to the Meerlanden API.
 - **Multi-Arch Docker & CI/CD**: Includes a multi-stage `Dockerfile`, `docker-compose.yml`, and GitHub Actions workflow using Docker Build Cloud.
-- **Kubernetes Deployment / ArgoCD sync**
+- **Kubernetes Deployment / ArgoCD sync** : Apply integration folders...
 
 ## Project Structure
 
 ```bash
 wasteflow/
+├── argocd-integration
+│   └── waste-calendar-argocd.yaml
 ├── .github
 │   └── workflows
 │       └── deploy-cloud.yaml
@@ -29,7 +31,11 @@ wasteflow/
 │   ├── automations.yaml
 │   └── home-assistant-conf.yaml
 ├── main.go
+├── k8s-integration
+│   ├── deployment.yaml
+│   └── node-port.yaml
 ├── static
+│   ├── argo-cd.png
 │   ├── pic-selected-261207-2213-20.png
 │   ├── pic-selected-261207-2214-05.png
 │   ├── pic-selected-261207-2214-20.png
@@ -106,7 +112,7 @@ triggers:
 conditions:
   - condition: state
     entity_id: sensor.paper_waste_tomorrow
-    state: "on"
+    state: "True"
 actions:
   - action: notify.telegram
     data:
@@ -115,6 +121,7 @@ actions:
         Reminder: PAPER waste pickup is tomorrow ({{ state_attr('sensor.paper_waste_tomorrow', 'nextPaperDate') }}).
 mode: single
 ```
+![telegram](./static/telegram.png)
 
 ## Docker & GitHub Actions
 
@@ -125,7 +132,20 @@ docker compose up -d --build
 curl -s http://localhost:8080/health
 ```
 
+## Kubernetes / ArgoCD Actions
+
+### Run apply commands for relevant `yaml` files.
+
+```bash
+
+kubectl apply -f k8s-integration/*
+kubectl apply -f argocd-integration/*
+
+```
+
+
 ## Screenshots 
 ![waste1](./static/pic-selected-261207-2214-05.png)
 ![waste2](./static/pic-selected-261207-2214-20.png)
 ![waste3](./static/pic-selected-261207-2214-31.png)
+![argocd](./static/argo-cd.png)
