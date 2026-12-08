@@ -13,7 +13,7 @@ rest:
           - city
       - name: "Grey Waste Tomorrow"
         unique_id: grey_waste_tomorrow
-        value_template: "{{ value_json.paperTomorrow | bool }}"
+        value_template: "{{ value_json.greyTomorrow | bool }}"
         json_attributes:
           - nextPaperDate
           - nextDates
@@ -22,7 +22,7 @@ rest:
           - city
       - name: "Green Waste Tomorrow"
         unique_id: green_waste_tomorrow
-        value_template: "{{ value_json.paperTomorrow | bool }}"
+        value_template: "{{ value_json.greenTomorrow | bool }}"
         json_attributes:
           - nextPaperDate
           - nextDates
